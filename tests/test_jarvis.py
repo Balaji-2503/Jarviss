@@ -82,3 +82,37 @@ def test_process_command_never_raises():
     for q in ["", "   ", "!!!", "open ", "translate", "play "]:
         out = jarvis.process_command(q)
         assert isinstance(out, dict) and "responses" in out
+
+
+# ---------- web HUD ----------
+def test_web_password_is_shown_on_page():
+    out = jarvis.process_command("generate a password 20")["responses"]
+    assert len(out) == 1 and len(out[0].split("password: ")[1]) == 20
+
+
+def test_web_status_lists_only_open_tasks(tmp_path, monkeypatch):
+    monkeypatch.setattr(jarvis, "TODO_FILE", str(tmp_path / "todos.json"))
+    responses("todo add first")
+    responses("todo add second")
+    responses("complete task 1")
+    assert jarvis._web_status()["tasks"] == ["second"]
+
+
+def test_web_rejects_commands_from_other_sites():
+    import http.client
+    import threading
+    from http.server import ThreadingHTTPServer
+    server = ThreadingHTTPServer(("127.0.0.1", 0), jarvis._make_handler())
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    host = f"127.0.0.1:{server.server_port}"
+
+    def post(origin):
+        conn = http.client.HTTPConnection(host, timeout=5)
+        conn.request("POST", "/api/command", '{"query": "flip a coin"}', {"Origin": origin})
+        return conn.getresponse().status
+    try:
+        assert post("http://evil.example") == 403
+        assert post(f"http://{host}") == 200
+    finally:
+        server.shutdown()
+        server.server_close()

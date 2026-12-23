@@ -32,10 +32,9 @@ instead of crashing.
 
 ## 🦾 The J.A.R.V.I.S. HUD (Iron Man style web UI)
 
-A movie-inspired heads-up display: a glowing **arc-reactor** core with rotating
-HUD rings, a **radial voice visualizer** that reacts as JARVIS listens and speaks,
-live telemetry readouts, a subsystem status panel, and a particle field — all in
-your browser.
+A cinematic interface in your browser, built around a living core of 30,000
+GPU-drawn particles (WebGL, no libraries). The core changes shape with what
+JARVIS is doing, and you can drag it to spin it.
 
 ```bash
 python jarvis.py          # opens http://localhost:5000 automatically
@@ -53,8 +52,16 @@ python jarvis.py          # opens http://localhost:5000 automatically
 - It's **all one file** (`jarvis.py`) — the assistant, a tiny stdlib web server,
   and the HUD page itself. **No Flask, no separate front-end, nothing to build.**
 
-> The reactor glows **cyan** when idle, **teal** while listening, and **gold**
-> while JARVIS is speaking.
+| State | Core |
+|---|---|
+| Ready | An amber sphere with an orbiting ring |
+| Listening | A blue dish that ripples with your actual voice level |
+| Thinking | A rose-coloured knot |
+| Speaking | The sphere surges with each spoken word |
+
+Press **Esc** to stop JARVIS speaking, or just send the next command. The
+**systems** button shows what is switched on and how to enable the rest. CPU and
+memory meters are real readings and need `psutil`.
 
 ---
 
