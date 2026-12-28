@@ -14,7 +14,7 @@ instead of crashing.
 
 | Category | Commands |
 |----------|----------|
-| **Conversation** | Ask anything — powered by Google Gemini, with memory of the chat |
+| **Conversation** | Ask anything — powered by **Groq** (fast) or Google Gemini, with memory of the chat |
 | **Apps & Web** | `open youtube`, `open notepad`, `open github.com` |
 | **Info** | `what time is it`, `date`, `weather in London`, `news`, `define serendipity`, `wikipedia python` |
 | **Productivity** | `todo add buy milk`, `todo list`, `complete task 1`, `remind me to call mom in 30 minutes`, `set timer for 60 seconds`, `set an alarm for 7:30 am`, `take a note ...` |
@@ -32,10 +32,9 @@ instead of crashing.
 
 ## 🦾 The J.A.R.V.I.S. HUD (Iron Man style web UI)
 
-A movie-inspired heads-up display: a glowing **arc-reactor** core with rotating
-HUD rings, a **radial voice visualizer** that reacts as JARVIS listens and speaks,
-live telemetry readouts, a subsystem status panel, and a particle field — all in
-your browser.
+A cinematic interface in your browser, built around a living core of 30,000
+GPU-drawn particles (WebGL, no libraries). The core changes shape with what
+JARVIS is doing, and you can drag it to spin it.
 
 ```bash
 python jarvis.py          # opens http://localhost:5000 automatically
@@ -53,8 +52,16 @@ python jarvis.py          # opens http://localhost:5000 automatically
 - It's **all one file** (`jarvis.py`) — the assistant, a tiny stdlib web server,
   and the HUD page itself. **No Flask, no separate front-end, nothing to build.**
 
-> The reactor glows **cyan** when idle, **teal** while listening, and **gold**
-> while JARVIS is speaking.
+| State | Core |
+|---|---|
+| Ready | An amber sphere with an orbiting ring |
+| Listening | A blue dish that ripples with your actual voice level |
+| Thinking | A rose-coloured knot |
+| Speaking | The sphere surges with each spoken word |
+
+Press **Esc** to stop JARVIS speaking, or just send the next command. The
+**systems** button shows what is switched on and how to enable the rest. CPU and
+memory meters are real readings and need `psutil`.
 
 ---
 
@@ -88,7 +95,9 @@ active based on your installed libraries and API keys.
 All secrets live in a `.env` file (never commit it — it's git-ignored). Copy
 `.env.example` to `.env` and fill in whatever you have:
 
-- `GEMINI_API_KEY` — [Google AI Studio](https://aistudio.google.com/app/apikey) — enables the conversational "brain".
+- **AI brain** — JARVIS can think with **Groq** or **Gemini**. Set `AI_PROVIDER` to `groq`, `gemini`, or `auto` (default — prefers Groq for speed, falls back to Gemini):
+  - `GROQ_API_KEY` — [Groq Console](https://console.groq.com/keys) — very fast; needs no extra Python package. Model via `GROQ_MODEL` (default `llama-3.3-70b-versatile`).
+  - `GEMINI_API_KEY` — [Google AI Studio](https://aistudio.google.com/app/apikey) — needs `google-generativeai`. Model via `GEMINI_MODEL`.
 - `OPENWEATHER_API_KEY` — [OpenWeatherMap](https://openweathermap.org/api) — enables `weather`.
 - `GNEWS_API_KEY` — [GNews](https://gnews.io) — real headlines for `news` (otherwise Gemini is used).
 - `WOLFRAM_APP_ID` — [WolframAlpha](https://developer.wolframalpha.com) — advanced math.
